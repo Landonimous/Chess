@@ -2,8 +2,7 @@ import abc
 from random import randint
 
 
-def get_poss_moves(cords):  # функция для плучения возможных ходов конкретной фигуры
-    global position
+def get_poss_moves(cords, position):  # функция для плучения возможных ходов конкретной фигуры
     y, x = cords  # координаты фигуры
     piece = position[y][x]  # фигура
     ans = []  # массив с итоговыми возможными ходами
@@ -11,45 +10,45 @@ def get_poss_moves(cords):  # функция для плучения возмо�
     if piece[-1] == 'p':
         if piece[0] == 'w':  # разбиваем на 2 случая (белая и чёрная)
             if x != 0:  # если пешка не у левого края доски
-                if position[y + 1][x + 1] != '--':  # пешка может есть наискосок
-                    if position[y + 1][x + 1][0] != 'w':  # если фигура другого цвета
-                        ans.append([y + 1, x + 1, ['w', 'p']])  # добавляем ход
-            if x != 7:  # если пешка не у правого края доски
-                if position[y + 1][x - 1] != '--':  # исключение взятия Короля
+                if position[y + 1][x - 1] not in empty_spot:  # пешка может есть наискосок
                     if position[y + 1][x - 1][0] != 'w':  # если фигура другого цвета
                         ans.append([y + 1, x - 1, ['w', 'p']])  # добавляем ход
+            if x != 7:  # если пешка не у правого края доски
+                if position[y + 1][x + 1] not in empty_spot:
+                    if position[y + 1][x + 1][0] != 'w':  # если фигура другого цвета
+                        ans.append([y + 1, x + 1, ['w', 'p']])  # добавляем ход
             if y != 1:  # отдельно позже рассмотрим случай, когда пешка на начальной позиции
                 if y != 6:  # если пешка не на предпоследней полосе
-                    if position[y + 1][x] == '--':  # если спереди ничего нет ход возможен
+                    if position[y + 1][x] in empty_spot:  # если спереди ничего нет ход возможен
                         ans.append([y + 1, x, ['w', 'p']])
                 else:  # превращаем в ферзя если можем
-                    if position[7][x] == '--':
+                    if position[7][x] in empty_spot:
                         ans.append([7, x, ['w', 'q']])
-            else:  # с первой позиции может быть сразу 2 хода вперёд
-                if position[2][x] == '--':
+            if y == 1:  # с первой позиции может быть сразу 2 хода вперёд
+                if position[2][x] in empty_spot:
                     ans.append([2, x, ['w', 'p']])
-                    if position[3][x] == '--':
+                    if position[3][x] in empty_spot:
                         ans.append([3, x, ['w', 'p']])
         else:  # то же самое для чёрной пешки
             if x != 0:
-                if position[y - 1][x + 1] != '--':
-                    if position[y - 1][x + 1][0] != 'b':
-                        ans.append([y - 1, x + 1, ['b', 'p']])
-            if x != 7:
-                if position[y - 1][x - 1] != '--':
+                if position[y - 1][x - 1] not in empty_spot:
                     if position[y - 1][x - 1][0] != 'b':
                         ans.append([y - 1, x - 1, ['b', 'p']])
+            if x != 7:
+                if position[y - 1][x + 1] not in empty_spot:
+                    if position[y - 1][x + 1][0] != 'b':
+                        ans.append([y - 1, x + 1, ['b', 'p']])
             if y != 6:
                 if y != 1:
-                    if position[y - 1][x] == '--':
+                    if position[y - 1][x] in empty_spot:
                         ans.append([y - 1, x, ['b', 'p']])
                 else:
-                    if position[0][x] == '--':
+                    if position[0][x] in empty_spot:
                         ans.append([0, x, ['b', 'q']])
             else:
-                if position[5][x] == '--':
+                if position[5][x] in empty_spot:
                     ans.append([5, x, ['b', 'p']])
-                    if position[4][x] == '--':
+                    if position[4][x] in empty_spot:
                         ans.append([4, x, ['b', 'p']])
 
     if piece[-1] == 'r':  # ладья
@@ -109,7 +108,7 @@ def get_poss_moves(cords):  # функция для плучения возмо�
             b_ver += 1
             if b_gor > 7 or b_ver > 7 or b_gor < 0 or b_ver < 0:
                 break
-            if position[b_gor][j] == '--' or (position[b_gor][b_ver][0] != 'w' and position[b_gor][b_ver][0] != 'b'):
+            if position[b_gor][b_ver] == '--' or (position[b_gor][b_ver][0] != 'w' and position[b_gor][b_ver][0] != 'b'):
                 ans.append([b_gor, b_ver, piece])
             else:
                 if position[b_gor][b_ver][0] != piece[0]:
@@ -198,7 +197,7 @@ def get_poss_moves(cords):  # функция для плучения возмо�
             b_ver += 1
             if b_gor > 7 or b_ver > 7 or b_gor < 0 or b_ver < 0:
                 break
-            if position[b_gor][j] == '--' or (position[b_gor][b_ver][0] != 'w' and position[b_gor][b_ver][0] != 'b'):
+            if position[b_gor][b_ver] == '--' or (position[b_gor][b_ver][0] != 'w' and position[b_gor][b_ver][0] != 'b'):
                 ans.append([b_gor, b_ver, piece])
             else:
                 if position[b_gor][b_ver][0] != piece[0]:
@@ -309,8 +308,7 @@ def get_poss_moves(cords):  # функция для плучения возмо�
     return ans
 
 
-def is_mate(possible_moves_mate_edition):
-    global position
+def is_mate(possible_moves_mate_edition, position):
     index_for_mate = -1
     for move_mate in possible_moves_mate_edition:
         index_for_mate += 1
@@ -320,7 +318,7 @@ def is_mate(possible_moves_mate_edition):
     return False
 
 
-def is_check(which_move):  # потом реализую а то пока сложно, играем без шахов - не заметил шах - проиграл
+def is_check(which_move, position):  # потом реализую, а то пока сложно, играем без шахов - не заметил шах - проиграл
     # global n_move
     # which_move = n_move
     # global position
@@ -402,14 +400,13 @@ def is_check(which_move):  # потом реализую а то пока сло
     return False
 
 
-def get_check_moves(cords):  # тоже потом реализую, пока лень
+def get_check_moves(cords, position):  # тоже потом реализую, пока лень
     return []
 
 
-def get_possible_moves_if_checked(which_move_now):
-    global position
+def get_possible_moves_if_checked(which_move_now, position):
     ans_checked = []
-    if which_move_now // 2 == 0:
+    if which_move_now % 2 == 0:
         char_which_move = 'w'
     else:
         char_which_move = 'b'
@@ -460,12 +457,10 @@ def get_possible_moves_if_checked(which_move_now):
                 return ans_checked
 
 
-def print_position(numb_of_move):
+def print_position(numb_of_move, position):
 
     print(f'Ход № {n_move // 2 + 1}. Позиция сейчас выглядит так')
     print('--------------------------------------------------')
-
-    global position
 
     show_position = position[:]
 
@@ -490,12 +485,18 @@ def print_position(numb_of_move):
     print('--------------------------------------------------')
 
 
-def change_position(y_old, x_old, y_new, x_new, mvd_piece):
-    position[y_new][x_new] = mvd_piece
-    position[y_old][x_old] = ['-', '-']
+def change_position(y_old, x_old, y_new, x_new):
+    mvd_piece = position_actual[y_old][x_old]
+    position_change_edition = position_actual[:]
+    position_change_edition[y_new][x_new] = mvd_piece
+    position_change_edition[y_old][x_old] = ['-', '-']
+    print(position_change_edition)
+    return position_change_edition
 
 
-position = [[['w', 'r'], ['w', 'k'], ['w', 'b'], ['w', 'K'], ['w', 'q'], ['w', 'b'], ['w', 'k'], ['w', 'r']],
+empty_spot = [['-', '-'], '--']
+
+position_actual = [[['w', 'r'], ['w', 'k'], ['w', 'b'], ['w', 'K'], ['w', 'q'], ['w', 'b'], ['w', 'k'], ['w', 'r']],
             [['w', 'p'], ['w', 'p'], ['w', 'p'], ['w', 'p'], ['w', 'p'], ['w', 'p'], ['w', 'p'], ['w', 'p']],
             [['-', '-'], ['-', '-'], ['-', '-'], ['-', '-'], ['-', '-'], ['-', '-'], ['-', '-'], ['-', '-']],
             [['-', '-'], ['-', '-'], ['-', '-'], ['-', '-'], ['-', '-'], ['-', '-'], ['-', '-'], ['-', '-']],
@@ -508,124 +509,125 @@ n_move = 0
 
 amount_moves_without_taking_or_moving_pawns = 0
 
-prev_positions = [position]
+prev_positions = [position_actual]
+if __name__ == "__main__":
+    n_move = 0
+    while True:
 
-while True:
+        if n_move % 2 == 0:
 
-    if n_move % 2 == 0:
+            print_position(n_move, position_actual)
+            print('Ход белых')
+            numb = 0
+            fig = []
+            for i in range(8):
+                for j in range(8):
+                    if position_actual[j][i][0] == 'w':
+                        numb += 1
+                        fig.append([j, i])
+                        print(f'№ {numb}. Фигура {position_actual[j][i]}. Координаты: ({j + 1}; {i + 1}).')
 
-        print_position(n_move)
-        print('Ход белых')
-        numb = 0
-        fig = []
-        for i in range(8):
-            for j in range(8):
-                if position[j][i][0] == 'w':
-                    numb += 1
-                    fig.append([j, i])
-                    print(f'№ {numb}. Фигура {position[j][i]}. Координаты: ({j + 1}; {i + 1}).')
+            while True:
+                picked_p = int(input('Выберите фигуру (введите её №): '))
+                po_mo = get_poss_moves(fig[picked_p - 1], position_actual)
+                if po_mo == []:
+                    print('Нет возможных ходов, выберете заново')
+                    continue
+                break
 
-        while True:
-            picked_p = int(input('Выберите фигуру (введите её №): '))
-            po_mo = get_poss_moves(fig[picked_p - 1])
-            if po_mo == []:
-                print('Нет возможных ходов, выберете заново')
-                continue
-            break
+            if is_check(n_move, position_actual):
+                po_mo = get_check_moves(fig[picked_p - 1], position_actual)
+                if po_mo == []:
+                    exit('Пат')
 
-        if is_check(n_move):
-            po_mo = get_check_moves(fig[picked_p - 1])
-            if po_mo == []:
+            if is_mate(po_mo, position_actual):
+                if n_move % 2 == 0:
+                    exit('Выиграли белые')
+                exit('Выиграли чёрные')
+
+            p_mos = []
+            for ind, move in enumerate(po_mo):
+                ind_y_move, ind_x_move, piece_move = move
+                print(f'№ {ind + 1}. Ход: ({ind_y_move + 1}, {ind_x_move + 1})')
+                p_mos.append(move)
+
+            p_mv = int(input('Введите ход (его №): '))
+
+            n_move += 1
+
+            cor_y, cor_x, moved_pc = po_mo[p_mv - 1]
+
+            if moved_pc[1] == 'p' or position_actual[cor_y][cor_x] != ['-', '-']:
+                amount_moves_without_taking_or_moving_pawns = 0
+            else:
+                amount_moves_without_taking_or_moving_pawns += 1
+
+            if amount_moves_without_taking_or_moving_pawns >= 100:
                 exit('Пат')
 
-        if is_mate(po_mo):
-            if n_move % 2 == 0:
-                exit('Выиграли белые')
-            exit('Выиграли чёрные')
+            position_actual = change_position(fig[picked_p - 1][0], fig[picked_p - 1][1], cor_y, cor_x)
 
-        p_mos = []
-        for ind, move in enumerate(po_mo):
-            ind_y_move, ind_x_move, piece_move = move
-            print(f'№ {ind + 1}. Ход: ({ind_y_move + 1}, {ind_x_move + 1})')
-            p_mos.append(move)
+            prev_positions.append(position_actual)
 
-        p_mv = int(input('Введите ход (его №): '))
+            if len(prev_positions) >= 6:
+                if position_actual[-1] == position_actual[-2] == position_actual[-3] == position_actual[-4] == position_actual[-5] == position_actual[-6]:
+                    exit('Пат')
 
-        n_move += 1
+        if n_move % 2 != 0:
 
-        cor_y, cor_x, moved_pc = po_mo[p_mv - 1]
+            print_position(n_move, position_actual)
+            print('Ход чёрных')
+            numb = 0
+            fig = []
+            for i in range(8):
+                for j in range(8):
+                    if position_actual[j][i][0] == 'b':
+                        numb += 1
+                        fig.append([j, i])
+                        print(f'№ {numb}. Фигура {position_actual[j][i]}. Координаты: ({j + 1}; {i + 1}).')
 
-        if moved_pc[1] == 'p' or position[cor_y][cor_x] != ['-', '-']:
-            amount_moves_without_taking_or_moving_pawns = 0
-        else:
-            amount_moves_without_taking_or_moving_pawns += 1
+            while True:
+                picked_p = int(input('Выберите фигуру (введите её №): '))
+                po_mo = get_poss_moves(fig[picked_p - 1], position_actual)
+                if po_mo == []:
+                    print('Нет возможных ходов, выберете заново')
+                    continue
+                break
 
-        if amount_moves_without_taking_or_moving_pawns >= 100:
-            exit('Пат')
+            if is_check(n_move, position_actual):
+                po_mo = get_check_moves(fig[picked_p - 1], position_actual)
+                if po_mo == []:
+                    exit('Пат')
 
-        change_position(fig[picked_p - 1][0], fig[picked_p - 1][1], cor_y, cor_x, moved_pc)
+            if is_mate(po_mo, position_actual):
+                if n_move % 2 == 0:
+                    exit('Выиграли белые')
+                exit('Выиграли чёрные')
 
-        prev_positions.append(position)
+            p_mos = []
+            for ind, move in enumerate(po_mo):
+                ind_y_move, ind_x_move, piece_move = move
+                print(f'№ {ind + 1}. Ход: ({ind_y_move + 1}, {ind_x_move + 1})')
+                p_mos.append(move)
 
-        if len(prev_positions) >= 6:
-            if position[-1] == position[-2] == position[-3] == position[-4] == position[-5] == position[-6]:
+            p_mv = int(input('Введите ход (его №): '))
+
+            n_move += 1
+
+            cor_y, cor_x, moved_pc = po_mo[p_mv - 1]
+
+            if moved_pc[1] == 'p' or position_actual[cor_y][cor_x] != ['-', '-']:
+                amount_moves_without_taking_or_moving_pawns = 0
+            else:
+                amount_moves_without_taking_or_moving_pawns += 1
+
+            if amount_moves_without_taking_or_moving_pawns >= 100:
                 exit('Пат')
 
-    if n_move % 2 != 0:
+            position_actual = change_position(fig[picked_p - 1][0], fig[picked_p - 1][1], cor_y, cor_x)
 
-        print_position(n_move)
-        print('Ход чёрных')
-        numb = 0
-        fig = []
-        for i in range(8):
-            for j in range(8):
-                if position[j][i][0] == 'b':
-                    numb += 1
-                    fig.append([j, i])
-                    print(f'№ {numb}. Фигура {position[j][i]}. Координаты: ({j + 1}; {i + 1}).')
+            prev_positions.append(position_actual)
 
-        while True:
-            picked_p = int(input('Выберите фигуру (введите её №): '))
-            po_mo = get_poss_moves(fig[picked_p - 1])
-            if po_mo == []:
-                print('Нет возможных ходов, выберете заново')
-                continue
-            break
-
-        if is_check(n_move):
-            po_mo = get_check_moves(fig[picked_p - 1])
-            if po_mo == []:
-                exit('Пат')
-
-        if is_mate(po_mo):
-            if n_move % 2 == 0:
-                exit('Выиграли белые')
-            exit('Выиграли чёрные')
-
-        p_mos = []
-        for ind, move in enumerate(po_mo):
-            ind_y_move, ind_x_move, piece_move = move
-            print(f'№ {ind + 1}. Ход: ({ind_y_move + 1}, {ind_x_move + 1})')
-            p_mos.append(move)
-
-        p_mv = int(input('Введите ход (его №): '))
-
-        n_move += 1
-
-        cor_y, cor_x, moved_pc = po_mo[p_mv - 1]
-
-        if moved_pc[1] == 'p' or position[cor_y][cor_x] != ['-', '-']:
-            amount_moves_without_taking_or_moving_pawns = 0
-        else:
-            amount_moves_without_taking_or_moving_pawns += 1
-
-        if amount_moves_without_taking_or_moving_pawns >= 100:
-            exit('Пат')
-
-        change_position(fig[picked_p - 1][0], fig[picked_p - 1][1], cor_y, cor_x, moved_pc)
-
-        prev_positions.append(position)
-
-        if len(prev_positions) >= 6:
-            if position[-1] == position[-2] == position[-3] == position[-4] == position[-5] == position[-6]:
-                exit('Пат')
+            if len(prev_positions) >= 6:
+                if position_actual[-1] == position_actual[-2] == position_actual[-3] == position_actual[-4] == position_actual[-5] == position_actual[-6]:
+                    exit('Пат')
